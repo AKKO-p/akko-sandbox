@@ -18,7 +18,7 @@ INSERT INTO crm.customers VALUES
     (5,  'Giulia Conti',   'giulia.conti@example.org',   'IT', 'retail'),
     (6,  'Kenji Sato',     'kenji.sato@example.com',     'JP', 'business'),
     (7,  'Emma de Vries',  'emma.devries@example.org',   'NL', 'retail'),
-    (8,  'Lucas Almeida',  'lucas.almeida@example.com',  'BR', 'business'),
+    (8,  'Rafael Almeida', 'rafael.almeida@example.com', 'BR', 'business'),
     (9,  'Olivia Clarke',  'olivia.clarke@example.org',  'GB', 'retail'),
     (10, 'Chloe Tremblay', 'chloe.tremblay@example.com', 'CA', 'business');
 
