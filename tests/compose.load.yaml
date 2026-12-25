@@ -44,6 +44,10 @@ services:
       ATLAS_TIMEOUT_SECONDS: ${LOAD_ATLAS_TIMEOUT_SECONDS:-20}
       # The server's own response limit (its default, 60,000), for a witness run below it.
       MCP_CONTEXT_RESPONSE_CHARS: ${LOAD_RESPONSE_CHARS:-60000}
+      # The burst is 50 calls of one user at once. By default the server runs 32 calls at
+      # once, 4 of one caller, and refuses the others with the kind busy.
+      MCP_MAX_CONCURRENT_CALLS: "64"
+      MCP_MAX_CONCURRENT_CALLS_PER_CALLER: "0"
     # Above the bound the script checks (the three caches + 256 MiB), so that a server past
     # it is measured, not killed. The sandbox gives it 384 MiB; the burst peaked at
     # 254.8 MiB on e60f915, at the edge of the 256 MiB it had before.
@@ -56,7 +60,7 @@ services:
     restart: "no"
     security_opt: ["no-new-privileges:true"]
     profiles: ["tools"]
-    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.8.3}
+    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.11.1}
     user: "1000:1000"
     entrypoint: ["python", "/seed/seed.py"]
     environment:
@@ -77,7 +81,7 @@ services:
   history:
     restart: "no"
     security_opt: ["no-new-privileges:true"]
-    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.8.3}
+    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.11.1}
     profiles: ["tools"]
     entrypoint: ["sleep", "infinity"]
     volumes:

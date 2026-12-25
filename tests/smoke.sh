@@ -94,6 +94,7 @@ carol_for_trino=$(./token.sh carol_analyst trino-cli)
 check "Trino, carol's own token, as carol: 5 customers" "$(trino_as "$carol_for_trino" '')" "5"
 check "Trino, carol's own token, as alice_admin: refused" "$(trino_as "$carol_for_trino" alice_admin)" "Access Denied: User carol_analyst cannot impersonate user alice_admin"
 logs=$(docker compose logs mcp)
+check "the server starts with no warning about its configuration" "$(grep -c 'WARNING:akko_mcp_trino' <<<"$logs")" "0"
 check "no token in the server log" "$(grep -c 'eyJ' <<<"$logs")" "0"
 check "no client secret in the server log" "$(grep -c "$(docker compose exec -T mcp cat /certs/mcp-client.secret)" <<<"$logs")" "0"
 check "the server exchanged carol's token at Keycloak for one issued for Trino (Keycloak's events)" "$([ "$(exchanges carol_analyst)" -gt "$exchanges_before" ] 2>/dev/null && echo yes)" "yes"
