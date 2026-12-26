@@ -42,8 +42,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Maven downloads hundreds of libraries: a failed build is tried again, and goes on
+      # from the ones already there (the build cache). The checks below run once.
       - name: Build Apache Atlas
-        run: docker build --quiet catalogs/atlas
+        run: |
+          for attempt in 1 2 3; do
+            docker build --progress=plain catalogs/atlas && exit 0
+            echo "::warning::Atlas's build failed, attempt $attempt of 3"
+            sleep 20
+          done
+          exit 1
 
       - name: Check everything
         run: ${{ matrix.script }}
