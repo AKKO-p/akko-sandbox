@@ -62,7 +62,8 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin   # demo only
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin   # demo only
       # Tokens always carry the issuer the browser sees, even when they are
-      # requested from inside the network; the JWKS is read at keycloak:8080.
+      # requested from inside the network; Trino reads the JWKS at keycloak:8080,
+      # the MCP server at keycloak:8443.
       KC_HOSTNAME: http://localhost:${KEYCLOAK_PORT:-8080}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_HEALTH_ENABLED: "true"
@@ -129,7 +130,7 @@ services:
   # MCP_IMAGE runs another build of the server, such as a release candidate.
   mcp:
     <<: *defaults
-    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.8.3}
+    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.11.1}
     entrypoint: ["/bin/sh", "-c"]
     command: ["TRINO_TOKEN_EXCHANGE_CLIENT_SECRET=$$(cat /certs/mcp-client.secret) exec akko-mcp-trino"]
     environment:
@@ -139,7 +140,9 @@ services:
       TRINO_VERIFY: /certs/ca.crt
       TRINO_CATALOG: demo
       TRINO_QUERY_TIMEOUT_SECONDS: "30"
-      MCP_JWKS_URL: http://keycloak:8080/realms/sandbox/protocol/openid-connect/certs
+      # The keys that verify the tokens are read over https, with the sandbox's CA.
+      MCP_JWKS_URL: https://keycloak:8443/realms/sandbox/protocol/openid-connect/certs
+      SSL_CERT_FILE: /certs/ca.crt
       MCP_OIDC_ISSUER: http://localhost:${KEYCLOAK_PORT:-8080}/realms/sandbox
       MCP_OIDC_AUDIENCE: akko-mcp
       # Keycloak's sub is a UUID; the policy knows users by preferred_username.
@@ -186,7 +189,7 @@ services:
   # The demo client, started by ./demo.sh: the same image, the official MCP SDK.
   client:
     <<: *defaults
-    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.8.3}
+    image: ${MCP_IMAGE:-akkoai/akko-mcp-trino:0.11.1}
     profiles: ["tools"]
     entrypoint: ["python", "/demo/demo.py"]
     environment:

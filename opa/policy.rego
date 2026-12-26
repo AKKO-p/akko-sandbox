@@ -118,7 +118,7 @@ columnMask := {"expression": "'***' || substr(email, strpos(email, '@'))"} if {
 	input.action.resource.column.columnName == "email"
 }
 
-# 4. Analysts see European customers only.
+# 4. Analysts see the customers of five European countries only.
 rowFilters contains {"expression": "country IN ('DE', 'ES', 'FR', 'IT', 'NL')"} if {
 	role == "analyst"
 	is_customers(input.action.resource.table)

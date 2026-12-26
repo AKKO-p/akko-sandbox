@@ -116,6 +116,14 @@ if [ "${ATLAS_LOG_REFUSED_LOGINS:-false}" = true ]; then
   </Loggers>
 </Configuration>
 XML
+  # Three jars of the web application hold the logging API Spring calls (commons-logging,
+  # jcl-over-slf4j and spring-jcl), and the one loaded depends on the order the directory is
+  # listed in, which changes from one machine to another. With jcl-over-slf4j loaded, a
+  # refused login never reaches logins.log. Spring's own, spring-jcl, writes it: its classes
+  # go to WEB-INF/classes, which the web application reads before its jars.
+  webinf="$ATLAS_HOME/server/webapp/atlas/WEB-INF"
+  mkdir -p "$webinf/classes"
+  (cd "$webinf/classes" && jar xf "$(ls "$webinf"/lib/spring-jcl-*.jar)" org/apache/commons/logging)
   export ATLAS_SERVER_OPTS="-Dlog4j2.configurationFile=/data/log4j2-logins.xml"
 fi
 export MANAGE_LOCAL_HBASE=false MANAGE_LOCAL_SOLR=false MANAGE_LOCAL_ELASTICSEARCH=false \
